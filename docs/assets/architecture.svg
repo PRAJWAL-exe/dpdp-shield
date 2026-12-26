@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="745" viewBox="0 0 1100 745" role="img" aria-labelledby="title description">
+  <title id="title">DPDP Shield request architecture</title>
+  <desc id="description">An application calls the Python adapter or the authenticated HTTP gateway. DPDP Shield validates and assembles every text field, normalizes a matching copy, detects identifiers, and replaces their original spans. A rejected request stops with zero model calls. Once all fields pass, only the sanitized request crosses to the model transport.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" x2="1" y1="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#15272c"/>
+      <stop offset="1" stop-color="#0b1318"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#91c5bd" stroke-opacity=".07"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="8" refY="5" orient="auto">
+      <path d="M0 0 9 5 0 10Z" fill="#7edaca"/>
+    </marker>
+    <marker id="stop-arrow" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="8" refY="5" orient="auto">
+      <path d="M0 0 9 5 0 10Z" fill="#eda48d"/>
+    </marker>
+    <style>
+      text { font-family: system-ui, sans-serif; fill: #edf3f3; }
+      .heading { font-size: 40px; font-weight: 720; letter-spacing: -1px; }
+      .label { font-size: 23px; font-weight: 670; }
+      .copy { font-size: 18px; fill: #bdcdcf; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 16px; font-weight: 650; letter-spacing: .5px; }
+      .accent { fill: #8ce6d6; }
+      .warning { fill: #ffb9a5; }
+      .arrow { fill: none; stroke: #7edaca; stroke-width: 2; marker-end: url(#arrow); }
+      .step { fill: #182b30; stroke: #35535b; }
+    </style>
+  </defs>
+
+  <rect x=".5" y=".5" width="1099" height="744" rx="26" fill="url(#background)" stroke="#40565d"/>
+  <rect x="1" y="1" width="1098" height="743" rx="25" fill="url(#grid)"/>
+
+  <text class="heading" x="48" y="61">DPDP Shield architecture</text>
+  <text class="copy" x="49" y="91">Text flows through the filter before a model receives it.</text>
+
+  <rect x="75" y="118" width="640" height="72" rx="12" class="step"/>
+  <text class="label" x="99" y="148">Application request</text>
+  <text class="copy" x="99" y="174">Python ShieldedModel or authenticated HTTP POST /v1/chat</text>
+
+  <rect x="48" y="211" width="1004" height="385" rx="18" fill="#101e23" stroke="#426d72"/>
+  <path class="arrow" d="M395 191V230"/>
+  <text class="mono accent" x="1023" y="246" text-anchor="end">DPDP SHIELD</text>
+
+  <g transform="translate(75 234)">
+    <rect width="640" height="70" rx="11" class="step"/>
+    <text x="24" y="30" class="mono accent">01</text>
+    <text x="66" y="30" class="label">Validate and assemble</text>
+    <text x="66" y="54" class="copy">Check text fields, roles, and size limits. Join fragments.</text>
+  </g>
+  <path class="arrow" d="M395 305V322"/>
+
+  <g transform="translate(75 326)">
+    <rect width="640" height="70" rx="11" class="step"/>
+    <text x="24" y="30" class="mono accent">02</text>
+    <text x="66" y="30" class="label">Normalize for matching</text>
+    <text x="66" y="54" class="copy">Fold case and convert Unicode digits. Track original offsets.</text>
+  </g>
+  <path class="arrow" d="M395 397V414"/>
+
+  <g transform="translate(75 418)">
+    <rect width="640" height="70" rx="11" class="step"/>
+    <text x="24" y="30" class="mono accent">03</text>
+    <text x="66" y="30" class="label">Detect identifiers</text>
+    <text x="66" y="54" class="copy">Scan for Aadhaar, PAN, UPI IDs, and phone numbers.</text>
+  </g>
+  <path class="arrow" d="M395 489V506"/>
+
+  <g transform="translate(75 510)">
+    <rect width="640" height="70" rx="11" class="step"/>
+    <text x="24" y="30" class="mono accent">04</text>
+    <text x="66" y="30" class="label">Redact original spans</text>
+    <text x="66" y="54" class="copy">Replace matches with typed placeholders such as [PAN].</text>
+  </g>
+
+  <path d="M731 267h13v280h-13m13-140h26" fill="none" stroke="#eda48d" stroke-width="2" stroke-dasharray="4 5" marker-end="url(#stop-arrow)"/>
+  <rect x="774" y="345" width="251" height="122" rx="12" fill="#332526" stroke="#8c5c56"/>
+  <text class="label warning" x="795" y="378">Rejected</text>
+  <text class="copy" x="795" y="406">Validation or scan fails.</text>
+  <text class="mono warning" x="795" y="438">ZERO MODEL CALLS</text>
+
+  <path d="M48 621H1052" stroke="#56777c" stroke-dasharray="6 6"/>
+  <path class="arrow" d="M395 581V645"/>
+  <rect x="773" y="605" width="252" height="31" rx="9" fill="#14282d"/>
+  <text class="mono accent" x="899" y="626" text-anchor="middle">MODEL BOUNDARY</text>
+
+  <rect x="75" y="649" width="640" height="70" rx="11" fill="#153330" stroke="#5aa699"/>
+  <text class="mono accent" x="99" y="679">05</text>
+  <text class="label" x="141" y="679">Dispatch to the model transport</text>
+  <text class="copy" x="141" y="703">Only the sanitized request crosses the boundary.</text>
+</svg>

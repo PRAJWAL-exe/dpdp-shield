@@ -1,10 +1,16 @@
 # DPDP Shield
 
-Redact Aadhaar numbers, PANs, UPI IDs, and phone numbers before an application sends text to an AI model. DPDP Shield runs locally and supports formatted identifiers across Unicode scripts, with context rules for English, Hinglish, Hindi, Kannada, Tamil, and Telugu.
+**Redact Indian identifiers before text reaches an AI model.**
 
-```text
-nanna aadhaar [AADHAAR], PAN [PAN], UPI [UPI_ID], WhatsApp [PHONE]. Order REF-2048, total ₹499.
-```
+DPDP Shield detects Aadhaar numbers, PANs, UPI IDs, and phone numbers in free-form text. The filter runs locally and handles Unicode decimal digits, with context rules for English, Hinglish, Hindi, Kannada, Tamil, and Telugu.
+
+[![Build and verification](https://github.com/PRAJWAL-exe/dpdp-shield/actions/workflows/verify-and-release.yml/badge.svg)](https://github.com/PRAJWAL-exe/dpdp-shield/actions/workflows/verify-and-release.yml)
+
+[Quick start](#quick-start) · [Architecture](#architecture) · [Run the demo](#run-the-demo) · [Pipeline integration guide](docs/INTEGRATION.md)
+
+[![DPDP Shield demo showing four scripts in the incoming message and four redaction placeholders in the delivered payload](docs/assets/demo-redaction.png)](docs/assets/demo-redaction.png)
+
+The demo replaces four synthetic identifiers and preserves surrounding text such as `Order REF-2048 · ₹499` in the payload.
 
 ## Quick start
 
@@ -45,14 +51,26 @@ print(model.send([TextMessage("user", "ನನ್ನ ಆಧಾರ್ XXXX XXXX �
 ನನ್ನ ಆಧಾರ್ [AADHAAR]. Order REF-2048.
 ```
 
-## Watch it work
+## Architecture
+
+[![Architecture showing the app entering DPDP Shield through Python or HTTP, passing through validation, normalization, detection, and redaction before dispatch, with a rejection path that makes zero model calls](docs/assets/architecture.svg)](https://raw.githubusercontent.com/PRAJWAL-exe/dpdp-shield/main/docs/assets/architecture.svg)
+
+[Open full-size SVG](https://raw.githubusercontent.com/PRAJWAL-exe/dpdp-shield/main/docs/assets/architecture.svg) and use your browser’s zoom controls. The diagram stays sharp as you zoom in.
+
+The [model adapter](src/dpdp_shield/gateway.py) assembles and checks every text field before calling its transport. The [filter](src/dpdp_shield/filter.py) detects identifiers on a normalized copy and uses the original spans to preserve the rest of the message. The [HTTP gateway](src/dpdp_shield/server.py) exposes the adapter through `POST /v1/chat`.
+
+## Run the demo
 
 ```bash
 python -m pip install 'dpdp-shield[server] @ git+https://github.com/PRAJWAL-exe/dpdp-shield.git'
 dpdp-shield-demo
 ```
 
-Open [the local demo](http://127.0.0.1:8876/). Watch the message move through **Receive, Normalize, Detect, Redact, and Dispatch**. Try a mixed-script example or a malformed request that stops with zero model calls. The demo uses the real filter and an in-process model stub. The Rollout tab simulates traffic shifts and rollback.
+Open [the local demo](http://127.0.0.1:8876/). Choose **Four scripts** and click **Run pipeline**, or use **Step through** to inspect each stage. The demo uses the real filter and an in-process model stub. The **Rollout** tab simulates traffic shifts and rollback.
+
+Choose **Blocked case** to see how an incomplete UPI payment link stops the request at detection with zero model calls.
+
+[![DPDP Shield demo showing a malformed UPI payment link rejected at detection and zero model calls](docs/assets/demo-blocked.png)](docs/assets/demo-blocked.png)
 
 ## Coverage and rollout
 
