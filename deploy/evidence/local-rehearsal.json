@@ -1,0 +1,83 @@
+{
+  "scope": "local synthetic rehearsal with a capture provider",
+  "time_utc": "2026-12-26T13:45:31.446263+00:00",
+  "runtime": "3.13.14",
+  "worker": "Darwin arm64",
+  "policy_version": "phase2.0",
+  "holdout_fingerprint": "ecf851a422455b4589911a78944f761d0e45605d09cdf009e08e3562ad0395d2",
+  "holdout_gates": {
+    "recall_per_entity": true,
+    "recall_per_slice": true,
+    "precision_per_entity": true
+  },
+  "local_scan_timings": {
+    "4096": {
+      "p95_ms": 1.1494708014652133,
+      "p99_ms": 1.189952491549775
+    },
+    "65536": {
+      "p95_ms": 17.91761845597648,
+      "p99_ms": 18.371063752420014
+    },
+    "262144": {
+      "single_stub_request_ms": 67.14308400114533
+    }
+  },
+  "scan_budget": {
+    "enforced": true,
+    "passed": true
+  },
+  "rollout_probes": {
+    "stable": {
+      "stable": 100
+    },
+    "5": {
+      "candidate": 5,
+      "stable": 95
+    },
+    "25": {
+      "candidate": 25,
+      "stable": 75
+    },
+    "100": {
+      "candidate": 100
+    }
+  },
+  "load": [
+    {
+      "offered_rps": 8,
+      "offered_requests": 40,
+      "responses": {
+        "200": 40
+      },
+      "expected_successes": 40,
+      "end_to_end_p95_ms": 49.05,
+      "end_to_end_p99_ms": 80.68
+    },
+    {
+      "offered_rps": 16,
+      "offered_requests": 80,
+      "responses": {
+        "200": 80
+      },
+      "expected_successes": 80,
+      "end_to_end_p95_ms": 46.49,
+      "end_to_end_p99_ms": 95.74
+    }
+  ],
+  "capture": {
+    "provider_attempts": {
+      "stable": 271,
+      "candidate": 251
+    },
+    "leaks": 0
+  },
+  "peak_rehearsal_rss_mib": 49.8,
+  "drills": {
+    "scanner_failure": "blocked",
+    "oversize": "blocked",
+    "provider_failure": "isolated",
+    "rollback": "stable enforcement verified",
+    "emergency_block": "no provider calls"
+  }
+}

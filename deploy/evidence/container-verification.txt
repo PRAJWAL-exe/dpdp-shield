@@ -1,0 +1,7 @@
+Gateway reachable and authenticated. Application container has no external default route.
+Direct gateway and provider access is blocked from the application network.
+Stage blocked, HTTP 503, release blocked.
+Stage 100, HTTP 200, release candidate.
+Stage 100, HTTP 502, release candidate.
+Stage stable, HTTP 200, release stable.
+Stage blocked, HTTP 503, release blocked.

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive walkthrough of the DPDP Shield privacy filter.">
+  <meta name="theme-color" content="#0c1216">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/demo.css">
+  <script src="/demo.js" defer></script>
+  <title>DPDP Shield · Interactive demo</title>
+</head>
+<body>
+  <header class="site-header">
+    <div class="frame masthead">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>DPDP<span class="brand-light"> Shield</span></span></div>
+      <nav class="view-switch" aria-label="Demo views">
+        <button type="button" data-view="pipeline" aria-controls="pipeline" aria-pressed="true">Pipeline</button>
+        <button type="button" data-view="rollout" aria-controls="rollout" aria-pressed="false">Rollout</button>
+      </nav>
+      <div class="local-status"><span class="status-dot" aria-hidden="true"></span> Local demo</div>
+    </div>
+  </header>
+
+  <main class="frame">
+    <section id="pipeline" aria-labelledby="pipeline-title">
+      <div class="hero">
+        <div class="hero-text">
+          <h1 id="pipeline-title">See what the <em>model sees.</em></h1>
+          <p>Follow a message from raw input to the redacted payload. Run the whole flow or step through it at your own pace.</p>
+        </div>
+        <div class="hero-graphic" aria-hidden="true"><div class="orbit orbit-outer"></div><div class="orbit orbit-inner"></div><span class="hero-shield brand-mark"></span><span class="orbit-node"></span></div>
+      </div>
+
+      <div class="pipeline-grid">
+        <section class="panel input-panel" aria-labelledby="input-title">
+          <div class="panel-heading">
+            <span class="panel-icon input-icon" aria-hidden="true"></span>
+            <h2 id="input-title">Incoming message</h2>
+          </div>
+          <div class="presets" role="group" aria-label="Sample messages">
+            <button type="button" data-preset="hinglish" aria-pressed="true">Hinglish</button>
+            <button type="button" data-preset="regional" aria-pressed="false">Four scripts</button>
+            <button type="button" data-preset="blocked" aria-pressed="false">Blocked case</button>
+          </div>
+          <label class="sr-only" for="message">Text to check</label>
+          <div class="editor">
+            <textarea id="message" spellcheck="false" autocomplete="off" rows="8"></textarea>
+            <div class="editor-foot"><span>UTF-8 text</span><output id="byte-count" for="message">0 bytes</output></div>
+          </div>
+          <div class="input-actions">
+            <button class="action action-primary" type="button" id="run"><span class="play-icon" aria-hidden="true"></span> <span id="run-label">Run pipeline</span></button>
+            <button class="action action-secondary" type="button" id="step">Step through</button>
+          </div>
+          <p class="input-note">Edit the sample to see what the filter picks up.</p>
+        </section>
+
+        <section class="panel trace-panel" id="trace-panel" aria-labelledby="trace-title" tabindex="-1">
+          <div class="panel-heading">
+            <span class="panel-icon trace-icon" aria-hidden="true"></span>
+            <h2 id="trace-title">Request trace</h2>
+            <span class="trace-status" id="trace-status" data-status="ready"><span class="status-dot" aria-hidden="true"></span><span id="trace-status-text">Ready</span></span>
+          </div>
+          <ol class="timeline" id="timeline" aria-label="Privacy filter stages">
+            <li><button type="button" data-stage="0" aria-label="Receive" disabled><span class="stage-node" aria-hidden="true">01</span><span>Receive</span></button></li>
+            <li><button type="button" data-stage="1" aria-label="Normalize" disabled><span class="stage-node" aria-hidden="true">02</span><span>Normalize</span></button></li>
+            <li><button type="button" data-stage="2" aria-label="Detect" disabled><span class="stage-node" aria-hidden="true">03</span><span>Detect</span></button></li>
+            <li><button type="button" data-stage="3" aria-label="Redact" disabled><span class="stage-node" aria-hidden="true">04</span><span>Redact</span></button></li>
+            <li><button type="button" data-stage="4" aria-label="Dispatch" disabled><span class="stage-node" aria-hidden="true">05</span><span>Dispatch</span></button></li>
+          </ol>
+          <div class="trace-window" id="trace-window" data-state="ready">
+            <div class="trace-window-head"><span class="terminal-mark" aria-hidden="true"></span><span id="stage-title">Input preview</span><span class="stage-label" id="stage-label">Awaiting run</span></div>
+            <pre id="trace-text" tabindex="0"></pre>
+          </div>
+          <p class="trace-caption" id="trace-caption" aria-live="polite">Run the pipeline to see how this message changes at each step.</p>
+          <div class="trace-foot">
+            <div class="type-legend" id="type-legend" aria-label="Detected identifier counts">
+              <span data-type="AADHAAR">Aadhaar <b>–</b></span><span data-type="PAN">PAN <b>–</b></span><span data-type="UPI_ID">UPI <b>–</b></span><span data-type="PHONE">Phone <b>–</b></span><span data-type="REDACTED" hidden>Other <b>–</b></span>
+            </div>
+            <div class="trace-controls" aria-label="Trace controls">
+              <button type="button" id="previous" aria-label="Previous step" title="Previous step" disabled><span class="chevron chevron-left" aria-hidden="true"></span></button>
+              <button type="button" id="trace-play" aria-label="Play trace" title="Play trace" disabled><span class="play-icon" aria-hidden="true"></span></button>
+              <button type="button" id="next" aria-label="Next step" title="Next step" disabled><span class="chevron" aria-hidden="true"></span></button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <aside class="boundary" id="boundary" data-state="waiting" aria-label="Model boundary">
+        <div class="boundary-icon"><span class="brand-mark" aria-hidden="true"></span></div>
+        <div class="boundary-text"><h2>Model boundary</h2><p id="boundary-message">The local model stub receives the request after the privacy checks pass.</p></div>
+        <div class="boundary-calls"><output id="calls">0</output><span id="call-label">model calls</span></div>
+      </aside>
+    </section>
+
+    <section id="rollout" aria-labelledby="rollout-title" hidden>
+      <div class="hero">
+        <div class="hero-text">
+          <h1 id="rollout-title">Rehearse a <em>safe rollout.</em></h1>
+          <p>Watch a sample of 100 requests move between the stable and candidate gateways. Both apply the privacy filter.</p>
+        </div>
+      </div>
+      <section class="panel rollout-panel" aria-labelledby="routing-title">
+        <div class="panel-heading"><span class="panel-icon trace-icon" aria-hidden="true"></span><h2 id="routing-title">Traffic simulation</h2><span class="trace-status" id="rollout-stage">Stable</span></div>
+        <div class="rollout-controls" role="group" aria-label="Candidate traffic percentage">
+          <button type="button" data-weight="0" aria-pressed="true">Stable</button>
+          <button type="button" data-weight="5" aria-pressed="false">5%</button>
+          <button type="button" data-weight="25" aria-pressed="false">25%</button>
+          <button type="button" data-weight="100" aria-pressed="false">100%</button>
+        </div>
+        <div class="traffic-grid" id="traffic-grid" aria-hidden="true"></div>
+        <div class="traffic-counts" aria-live="polite">
+          <span class="traffic-stable"><b id="stable-count">100</b> Stable</span>
+          <span class="traffic-candidate"><b id="candidate-count">0</b> Candidate</span>
+          <span class="traffic-blocked"><b id="blocked-count">0</b> Blocked</span>
+        </div>
+        <p class="trace-caption" id="rollout-caption" aria-live="polite">All requests go through the verified stable gateway.</p>
+        <div class="rollout-actions">
+          <button type="button" class="action action-primary" id="play-rollout"><span class="play-icon" aria-hidden="true"></span> <span id="rollout-play-label">Play rollout</span></button>
+          <button type="button" class="action action-secondary" id="rollback">Rollback</button>
+          <button type="button" class="action action-danger" id="block">Emergency stop</button>
+        </div>
+      </section>
+    </section>
+    <footer class="page-footer"><span>DPDP Shield</span><span>Local filter · Local model stub</span></footer>
+  </main>
+</body>
+</html>

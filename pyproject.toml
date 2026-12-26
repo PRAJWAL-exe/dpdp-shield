@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dpdp-shield"
+version = "0.3.0"
+description = "Local pre-model redaction for Indian identifiers"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["phonenumbers==9.0.46"]
+
+[project.scripts]
+dpdp-shield = "dpdp_shield.cli:main"
+dpdp-shield-serve = "dpdp_shield.server:main"
+dpdp-shield-eval = "dpdp_shield.evaluation:main"
+dpdp-shield-rollout = "dpdp_shield.rollout:main"
+dpdp-shield-demo = "dpdp_shield.demo:main"
+
+[project.optional-dependencies]
+server = ["waitress==3.0.2"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+dpdp_shield = ["demo_assets/*.html", "demo_assets/*.css", "demo_assets/*.js"]

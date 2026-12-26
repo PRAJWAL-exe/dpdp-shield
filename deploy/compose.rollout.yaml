@@ -1,0 +1,81 @@
+x-service: &locked
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+  mem_limit: 256m
+  pids_limit: 32
+  restart: unless-stopped
+
+x-gateway: &gateway
+  <<: *locked
+  environment:
+    DPDP_GATEWAY_TOKEN: ${DPDP_GATEWAY_TOKEN:?Set the internal gateway token}
+    DPDP_MODEL: ${DPDP_MODEL:?Set the approved model ID}
+    OPENAI_API_KEY: ${OPENAI_API_KEY:?Set the approved provider key}
+  networks: [gateway_only, provider_egress]
+  healthcheck:
+    test: ['CMD', 'python', '-c', 'from urllib.request import urlopen; urlopen("http://127.0.0.1:8080/healthz", timeout=2).close()']
+    interval: 5s
+    timeout: 3s
+    retries: 5
+
+services:
+  stable:
+    <<: *gateway
+    image: ${DPDP_STABLE_IMAGE:?Set the previously verified gateway image}
+  candidate:
+    <<: *gateway
+    image: ${DPDP_CANDIDATE_IMAGE:?Set the candidate gateway image}
+  rollout:
+    <<: *locked
+    image: ${DPDP_ROLLOUT_IMAGE:-dpdp-shield:0.3.0}
+    entrypoint: ['dpdp-shield-rollout']
+    command: ['serve', '--host', '0.0.0.0']
+    environment:
+      DPDP_GATEWAY_TOKEN: ${DPDP_GATEWAY_TOKEN:?Set the internal gateway token}
+    networks:
+      app_only:
+        aliases: [gateway]
+      gateway_only: {}
+    healthcheck:
+      test: ['CMD', 'python', '-c', 'from urllib.request import urlopen; urlopen("http://127.0.0.1:8080/healthz", timeout=2).close()']
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    volumes:
+      - rollout_state:/run/dpdp-rollout:ro
+  controller:
+    <<: *locked
+    restart: 'no'
+    image: ${DPDP_ROLLOUT_IMAGE:-dpdp-shield:0.3.0}
+    user: '0:0'
+    entrypoint: ['dpdp-shield-rollout']
+    command: ['status']
+    profiles: [ops]
+    network_mode: none
+    volumes:
+      - rollout_state:/run/dpdp-rollout
+  isolation-check:
+    <<: *locked
+    restart: 'no'
+    image: ${DPDP_ROLLOUT_IMAGE:-dpdp-shield:0.3.0}
+    entrypoint: ['python', '/opt/dpdp-shield/check_isolation.py']
+    profiles: [verify]
+    depends_on:
+      rollout:
+        condition: service_healthy
+    networks: [app_only]
+
+networks:
+  app_only:
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+  gateway_only:
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+  provider_egress: {}
+
+volumes:
+  rollout_state: {}
